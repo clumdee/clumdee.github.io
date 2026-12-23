@@ -1,0 +1,235 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CURATED_QUOTES, getQuoteForSlug } from '../../data/quotes';
+import {
+  estimateReadingTime,
+  formatDate,
+  getAllPosts,
+  getPostUrl,
+  getPublishedPosts,
+  type PostEntry,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getAllPosts();
+  const standardPosts = allPosts.filter((p) => !p.data.customPath);
+  const published = await getPublishedPosts();
+
+  return standardPosts.map((post) => {
+    const sameCat = published.filter((p) => p.data.category === post.data.category);
+    const idx = sameCat.findIndex((p) => p.id === post.id);
+    const newerPost = idx > 0 ? sameCat[idx - 1] : null;
+    const olderPost = idx >= 0 && idx < sameCat.length - 1 ? sameCat[idx + 1] : null;
+
+    return {
+      params: {
+        category: post.data.category,
+        slug: post.data.slug,
+      },
+      props: { post, newerPost, olderPost },
+    };
+  });
+}
+
+interface Props {
+  post: PostEntry;
+  newerPost: PostEntry | null;
+  olderPost: PostEntry | null;
+}
+
+const { post, newerPost, olderPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readMins = estimateReadingTime(post.body);
+const quote = getQuoteForSlug(post.data.slug);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocHeadings.length >= 3;
+const canonicalPath = getPostUrl(post);
+const isoDate = post.data.date.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  lang={post.data.lang}
+  ogType="article"
+  ogImage={post.data.coverImage}
+  canonicalPath={canonicalPath}
+  activeCategory={post.data.category}
+  math={post.data.math}
+  publishedTime={isoDate}
+  tags={post.data.tags}
+>
+  <!-- Post Header -->
+  <header class="border-b border-edge bg-surface/70">
+    <div class="mx-auto max-w-4xl px-4 py-10 md:py-14">
+      <!-- Curated local quote (zero network latency, zero CLS) -->
+      <div class="mb-6 flex items-start justify-between gap-3">
+        <p id="opening-quote" class="text-sm md:text-base italic text-meta leading-relaxed">
+          &ldquo;<span id="quote-text">{quote.text}</span>&rdquo;
+          <span class="not-italic text-xs ml-1.5">&mdash; <span id="quote-author">{quote.author}</span></span>
+        </p>
+        <button
+          id="quote-shuffle"
+          type="button"
+          title="Show another quote"
+          aria-label="Show another quote"
+          class="shrink-0 rounded-md p-1.5 text-meta hover:text-accent hover:bg-subtle transition-colors cursor-pointer"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+            <path d="M16 16h5v5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Breadcrumb -->
+      <nav aria-label="Breadcrumb" class="mb-3 flex items-center gap-2 text-xs text-meta">
+        <a href="/" class="hover:text-accent transition-colors">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/${post.data.category}/`} class="capitalize hover:text-accent transition-colors">
+          {post.data.category}
+        </a>
+      </nav>
+
+      <h1 class="text-3xl md:text-4xl lg:text-[2.65rem] font-semibold text-ink leading-tight tracking-tight">
+        {post.data.title}
+      </h1>
+
+      <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-meta">
+        <time datetime={isoDate}>{formatDate(post.data.date, 'long')}</time>
+        <span aria-hidden="true">&middot;</span>
+        <span>{readMins} min read</span>
+        <span aria-hidden="true">&middot;</span>
+        <span class="rounded border border-edge bg-page px-1.5 py-0.5 text-xs font-semibold uppercase">
+          {post.data.lang}
+        </span>
+      </div>
+
+      {
+        post.data.tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            {post.data.tags.map((tag) => (
+              <span class="rounded-md bg-subtle px-2.5 py-0.5 text-xs text-meta">#{tag}</span>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </header>
+
+  <!-- Article + optional Sticky ToC -->
+  <div class:list={['mx-auto px-4 py-10', showToc ? 'max-w-6xl xl:grid xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-12' : 'max-w-4xl']}>
+    <article
+      data-pagefind-body
+      class="article-prose prose prose-neutral dark:prose-invert max-w-none min-w-0 mx-auto w-full lg:max-w-3xl xl:max-w-none"
+    >
+      <Content />
+    </article>
+
+    {
+      showToc && (
+        <aside class="hidden xl:block">
+          <nav
+            aria-label="Table of contents"
+            class="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto border-l border-edge pl-4 text-xs"
+          >
+            <p class="font-semibold uppercase tracking-wider text-ink mb-3">On this page</p>
+            <ul class="space-y-2">
+              {tocHeadings.map((h) => (
+                <li class:list={[h.depth === 3 && 'pl-3']}>
+                  <a
+                    href={`#${h.slug}`}
+                    class="block text-meta hover:text-accent transition-colors leading-snug"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+      )
+    }
+  </div>
+
+  <!-- Prev / Next Navigation -->
+  <nav
+    aria-label="Related posts in category"
+    class="mx-auto max-w-4xl px-4 pt-6 border-t border-edge"
+  >
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {
+        olderPost ? (
+          <a href={getPostUrl(olderPost)} class="surface-card p-4 group">
+            <span class="text-xs text-meta">&larr; Older in {post.data.category}</span>
+            <p class="mt-1 text-sm font-semibold text-ink group-hover:text-accent transition-colors">
+              {olderPost.data.title}
+            </p>
+          </a>
+        ) : (
+          <div />
+        )
+      }
+      {
+        newerPost && (
+          <a href={getPostUrl(newerPost)} class="surface-card p-4 text-left sm:text-right group">
+            <span class="text-xs text-meta">Newer in {post.data.category} &rarr;</span>
+            <p class="mt-1 text-sm font-semibold text-ink group-hover:text-accent transition-colors">
+              {newerPost.data.title}
+            </p>
+          </a>
+        )
+      }
+    </div>
+  </nav>
+
+  <script is:inline define:vars={{ quotes: CURATED_QUOTES }}>
+    // Curated quote shuffle
+    (function () {
+      const btn = document.getElementById('quote-shuffle');
+      const textEl = document.getElementById('quote-text');
+      const authorEl = document.getElementById('quote-author');
+      if (btn && textEl && authorEl && Array.isArray(quotes) && quotes.length > 1) {
+        btn.addEventListener('click', () => {
+          const current = textEl.textContent;
+          const pool = quotes.filter((q) => q.text !== current);
+          const next = pool[Math.floor(Math.random() * pool.length)];
+          if (next) {
+            textEl.textContent = next.text;
+            authorEl.textContent = next.author;
+          }
+        });
+      }
+
+      // Inject copy-to-clipboard buttons into Shiki code blocks
+      document.querySelectorAll('.article-prose pre.astro-code').forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.textContent = 'Copy';
+        copyBtn.setAttribute('aria-label', 'Copy code to clipboard');
+        copyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(pre.textContent || '');
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => {
+              copyBtn.textContent = 'Copy';
+            }, 1500);
+          } catch {
+            copyBtn.textContent = 'Failed';
+          }
+        });
+        wrapper.appendChild(copyBtn);
+      });
+    })();
+  </script>
+</BaseLayout>

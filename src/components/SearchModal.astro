@@ -1,0 +1,140 @@
+<!-- Instant client-side Search Modal powered by Pagefind (static index in /pagefind/) -->
+<div
+  id="search-modal"
+  class="fixed inset-0 z-50 hidden items-start justify-center bg-black/50 backdrop-blur-xs p-4 pt-[12vh]"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="search-modal-title"
+>
+  <div class="w-full max-w-xl overflow-hidden rounded-xl border border-edge bg-surface shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-edge px-4 py-3">
+      <svg class="h-5 w-5 shrink-0 text-meta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <label id="search-modal-title" for="search-input" class="sr-only">Search articles and talks</label>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search posts, topics, or talks (EN / TH)…"
+        autocomplete="off"
+        class="w-full bg-transparent text-base text-ink placeholder:text-meta focus:outline-none"
+      />
+      <button
+        id="search-close"
+        type="button"
+        class="rounded-md border border-edge px-2 py-1 text-xs font-mono text-meta hover:text-ink cursor-pointer"
+        aria-label="Close search"
+      >
+        ESC
+      </button>
+    </div>
+
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-3 text-sm">
+      <p class="px-2 py-6 text-center text-meta">Type to search across optics, coding, talks, and notes.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modalEl = document.getElementById('search-modal');
+    const inputEl = document.getElementById('search-input') as HTMLInputElement | null;
+    const resultsNode = document.getElementById('search-results');
+    const closeBtn = document.getElementById('search-close');
+    if (!modalEl || !inputEl || !resultsNode) return;
+    const modal = modalEl;
+    const input = inputEl;
+    const resultsEl = resultsNode;
+
+    let pagefind: any = null;
+    let loadAttempted = false;
+
+    async function ensurePagefind() {
+      if (pagefind || loadAttempted) return pagefind;
+      loadAttempted = true;
+      try {
+        // Dynamic import kept opaque so Vite does not bundle /pagefind/pagefind.js
+        const path = '/pagefind/pagefind.js';
+        pagefind = await import(/* @vite-ignore */ path);
+        await pagefind.init();
+      } catch {
+        pagefind = null;
+      }
+      return pagefind;
+    }
+
+    function openSearch() {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      setTimeout(() => input?.focus(), 20);
+      ensurePagefind();
+    }
+
+    function closeSearch() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('[data-open-search]').forEach((btn) => {
+      btn.addEventListener('click', openSearch);
+    });
+    closeBtn?.addEventListener('click', closeSearch);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeSearch();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (modal.classList.contains('hidden')) openSearch();
+        else closeSearch();
+      } else if (e.key === '/' && modal.classList.contains('hidden')) {
+        const tag = (document.activeElement?.tagName || '').toLowerCase();
+        if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') {
+          e.preventDefault();
+          openSearch();
+        }
+      } else if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+        closeSearch();
+      }
+    });
+
+    let debounceTimer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(async () => {
+        const query = input.value.trim();
+        if (!query) {
+          resultsEl.innerHTML =
+            '<p class="px-2 py-6 text-center text-meta">Type to search across optics, coding, talks, and notes.</p>';
+          return;
+        }
+        const pf = await ensurePagefind();
+        if (!pf) {
+          resultsEl.innerHTML =
+            '<p class="px-2 py-6 text-center text-meta">Search index is generated on <code>npm run build</code> (available in preview &amp; production).</p>';
+          return;
+        }
+        const search = await pf.search(query);
+        const top = await Promise.all(search.results.slice(0, 8).map((r: any) => r.data()));
+        if (top.length === 0) {
+          resultsEl.innerHTML = `<p class="px-2 py-6 text-center text-meta">No results for &ldquo;${query.replace(/</g, '&lt;')}&rdquo;.</p>`;
+          return;
+        }
+        resultsEl.innerHTML = top
+          .map(
+            (item: any) => `
+              <a href="${item.url}" class="block rounded-lg px-3 py-2.5 hover:bg-subtle transition-colors">
+                <div class="font-medium text-ink">${item.meta?.title || item.url}</div>
+                <div class="mt-0.5 text-xs text-meta line-clamp-2">${item.excerpt || ''}</div>
+              </a>
+            `
+          )
+          .join('');
+      }, 140);
+    });
+  })();
+</script>

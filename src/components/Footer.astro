@@ -1,0 +1,18 @@
+---
+import { SITE } from '../config/site';
+import SocialIcons from './SocialIcons.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-20 border-t border-edge bg-surface/60">
+  <div class="mx-auto max-w-6xl px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-3 text-sm text-meta">
+      <span>&copy; <span id="copyright-year">{year}</span> {SITE.title}</span>
+      <span aria-hidden="true">&middot;</span>
+      <a href="/rss.xml" class="hover:text-accent transition-colors">RSS</a>
+    </div>
+
+    <SocialIcons />
+  </div>
+</footer>

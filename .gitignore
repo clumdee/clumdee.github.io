@@ -1,8 +1,24 @@
+# Build & framework outputs
+dist/
+.astro/
+node_modules/
+.wrangler/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Legacy Jekyll & local scratch
 _site/
 .sass-cache/
 .jekyll-cache/
 .jekyll-metadata
 Gemfile.lock
 wip/
-*.DS_Store
 bin/tailwindcss
+
+# OS / editor artifacts
+.DS_Store
+*.DS_Store
+Thumbs.db

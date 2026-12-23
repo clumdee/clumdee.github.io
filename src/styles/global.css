@@ -1,0 +1,351 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-accent: #0d9488;
+  --color-accent-light: #14b8a6;
+  --color-accent-dark: #0f766e;
+
+  --font-sans: "Prompt", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", "Prompt", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ----------------------------------------------------------------
+   Theme tokens & base
+---------------------------------------------------------------- */
+:root {
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f5;
+  --border-color: #e4e4e7;
+  --text-ink: #18181b;
+  --text-meta: #64748b;
+}
+
+html.dark {
+  --bg-page: #0b0f14;
+  --bg-surface: #121821;
+  --bg-subtle: #1a2230;
+  --border-color: #253041;
+  --text-ink: #f1f5f9;
+  --text-meta: #94a3b8;
+}
+
+@theme inline {
+  --color-page: var(--bg-page);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-edge: var(--border-color);
+  --color-ink: var(--text-ink);
+  --color-meta: var(--text-meta);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: var(--text-ink);
+    background-color: var(--bg-page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-ink);
+    overflow-x: clip;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* ----------------------------------------------------------------
+   Reusable UI components
+---------------------------------------------------------------- */
+.btn-modern {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.btn-modern:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-modern-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.5rem;
+  background-color: var(--color-accent);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.btn-modern-primary:hover {
+  background-color: var(--color-accent-dark);
+  color: #ffffff;
+}
+
+.surface-card {
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+.surface-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--border-color));
+  box-shadow: 0 8px 24px -12px rgba(13, 148, 136, 0.2);
+}
+
+/* ----------------------------------------------------------------
+   details/summary polish (used on /random/ timeline)
+---------------------------------------------------------------- */
+details.timeline-item > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.875rem 1rem;
+  font-weight: 500;
+  color: var(--text-ink);
+  transition: background-color 150ms ease;
+}
+
+details.timeline-item > summary:hover {
+  background-color: var(--bg-subtle);
+}
+
+details.timeline-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.timeline-item > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  color: var(--color-accent);
+  transition: transform 150ms ease;
+}
+
+details.timeline-item[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+/* ----------------------------------------------------------------
+   Article typography (.article-prose)
+   Source Serif 4 for Latin prose with Prompt Thai fallback;
+   Prompt sans for headings; JetBrains Mono for code.
+---------------------------------------------------------------- */
+.article-prose {
+  font-family: var(--font-serif);
+  color: var(--text-ink);
+  --tw-prose-body: var(--text-ink);
+  --tw-prose-headings: var(--text-ink);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--text-ink);
+  --tw-prose-counters: var(--text-meta);
+  --tw-prose-bullets: var(--text-meta);
+  --tw-prose-hr: var(--border-color);
+  --tw-prose-quotes: var(--text-ink);
+  --tw-prose-quote-borders: var(--color-accent-light);
+  --tw-prose-captions: var(--text-meta);
+  --tw-prose-code: var(--text-ink);
+  --tw-prose-th-borders: var(--border-color);
+  --tw-prose-td-borders: var(--border-color);
+}
+
+.article-prose :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sans);
+  scroll-margin-top: 5.5rem;
+}
+
+.article-prose a {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.article-prose a:hover {
+  color: var(--color-accent-light);
+}
+
+/* Inline code */
+.article-prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 0.3rem;
+  padding: 0.12em 0.38em;
+  font-weight: 400;
+}
+
+.article-prose :not(pre) > code::before,
+.article-prose :not(pre) > code::after {
+  content: "";
+}
+
+/* Shiki dual-theme code blocks */
+.article-prose pre.astro-code {
+  position: relative;
+  border-radius: 0.65rem;
+  border: 1px solid var(--border-color);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+html.dark .article-prose pre.astro-code,
+html.dark .article-prose pre.astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+.code-block-wrapper {
+  position: relative;
+  margin: 1.5rem 0;
+}
+
+.code-block-wrapper pre.astro-code {
+  margin: 0;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border-color);
+  background-color: var(--bg-surface);
+  color: var(--text-meta);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.code-copy-btn:hover {
+  opacity: 1;
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Images, figures, iframes & tables inside articles */
+.article-prose img {
+  border-radius: 0.5rem;
+  margin-left: auto;
+  margin-right: auto;
+  cursor: zoom-in;
+}
+
+.article-prose figure {
+  margin: 1.75rem auto;
+}
+
+.article-prose figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+  color: var(--text-meta);
+  font-style: italic;
+  text-align: center;
+}
+
+.article-prose table {
+  display: block;
+  overflow-x: auto;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+}
+
+.article-prose iframe {
+  max-width: 100%;
+  border-radius: 0.5rem;
+}
+
+/* Minimal support for legacy inline markup inside migrated posts */
+.article-prose .w-25 { width: 25%; }
+.article-prose .w-50 { width: min(100%, 28rem); }
+.article-prose .w-75 { width: min(100%, 42rem); }
+.article-prose .w-100 { width: 100%; }
+.article-prose .text-center { text-align: center; }
+.article-prose .my-4 { margin-top: 1.5rem; margin-bottom: 1.5rem; }
+.article-prose .my-2 { margin-top: 0.75rem; margin-bottom: 0.75rem; }
+.article-prose .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.article-prose .col-md-4 { flex: 1 1 200px; }
+.article-prose .col-lg-8 { flex: 2 1 320px; }
+.article-prose .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
+  border-radius: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.article-prose .btn-success {
+  background-color: #059669;
+  color: #ffffff !important;
+}
+.article-prose .btn-success:hover {
+  background-color: #047857;
+  color: #ffffff !important;
+}
+.article-prose .jumbotron {
+  padding: 1.5rem 1.75rem;
+  margin: 1.75rem 0;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-left: 4px solid var(--color-accent);
+  background-color: var(--bg-subtle);
+  font-style: italic;
+}
+
+/* KaTeX display math responsive guard */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+@media (max-width: 640px) {
+  .katex-display {
+    font-size: 0.9em;
+  }
+}
