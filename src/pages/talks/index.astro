@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryHeader from '../../components/CategoryHeader.astro';
+import { TALKS, TALK_CATEGORY_LABELS, type TalkCategory } from '../../data/talks';
+
+const categories: TalkCategory[] = ['phd', 'guest', 'conference', 'undergrad'];
+---
+
+<BaseLayout
+  title="Talks"
+  description="Talks, invited presentations, university guest seminars, and PhD defense slides by Chatdanai Lumdee."
+  activeCategory="talks"
+  canonicalPath="/talks/"
+>
+  <CategoryHeader
+    title="Talks & Presentations"
+    quote="If you can't explain it simply, you don't understand it well enough."
+    quoteAuthor="(probably not) Albert Einstein"
+    subtitle="Selected slides from my PhD defense, SPIE conferences, and guest seminars on nanophotonics and data science."
+    countLabel={`${TALKS.length} talks`}
+  />
+
+  <section class="mx-auto max-w-4xl px-4 py-10" data-pagefind-body>
+    <!-- Category filter pills -->
+    <div class="flex flex-wrap items-center gap-2 mb-8">
+      <button
+        type="button"
+        data-talk-filter="all"
+        class="rounded-full border border-accent bg-accent text-white px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+      >
+        All ({TALKS.length})
+      </button>
+      {
+        categories.map((cat) => {
+          const count = TALKS.filter((t) => t.category === cat).length;
+          return (
+            <button
+              type="button"
+              data-talk-filter={cat}
+              class="rounded-full border border-edge bg-surface text-meta hover:border-accent hover:text-ink px-3.5 py-1.5 text-xs font-medium cursor-pointer transition-colors"
+            >
+              {TALK_CATEGORY_LABELS[cat]} ({count})
+            </button>
+          );
+        })
+      }
+    </div>
+
+    <div class="space-y-4" data-talks-list>
+      {
+        TALKS.map((talk) => (
+          <article
+            data-talk-cat={talk.category}
+            class="surface-card p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-meta mb-1.5">
+                <time class="font-mono tabular-nums">{talk.date}</time>
+                <span aria-hidden="true">&middot;</span>
+                <span class="font-medium text-accent">{TALK_CATEGORY_LABELS[talk.category]}</span>
+                {talk.highlight && (
+                  <span class="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[11px] font-semibold">
+                    {talk.highlight}
+                  </span>
+                )}
+              </div>
+
+              <h2 class="text-base md:text-lg font-semibold text-ink leading-snug">
+                <a
+                  href={talk.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="hover:text-accent transition-colors"
+                >
+                  {talk.title}
+                </a>
+              </h2>
+              <p class="mt-1 text-sm text-meta">{talk.venue}</p>
+
+              {talk.extraLink && (
+                <p class="mt-2 text-xs">
+                  <a
+                    href={talk.extraLink.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-accent hover:underline font-medium"
+                  >
+                    &rarr; {talk.extraLink.label}
+                  </a>
+                </p>
+              )}
+            </div>
+
+            <div class="shrink-0">
+              <a
+                href={talk.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-modern text-xs px-3.5 py-2 min-h-[38px]"
+              >
+                <svg class="h-4 w-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                Slides (PDF)
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-talk-filter]');
+      const cards = document.querySelectorAll<HTMLElement>('[data-talk-cat]');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const cat = btn.dataset.talkFilter || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-accent', active);
+            b.classList.toggle('border-accent', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-surface', !active);
+            b.classList.toggle('border-edge', !active);
+            b.classList.toggle('text-meta', !active);
+          });
+          cards.forEach((card) => {
+            card.classList.toggle('hidden', cat !== 'all' && card.dataset.talkCat !== cat);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

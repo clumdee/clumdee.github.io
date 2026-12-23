@@ -1,0 +1,80 @@
+---
+import { estimateReadingTime, formatDate, getPostUrl, type PostEntry } from '../utils/posts';
+
+interface Props {
+  post: PostEntry;
+  showCategory?: boolean;
+  variant?: 'card' | 'row';
+}
+
+const { post, showCategory = false, variant = 'card' } = Astro.props;
+const url = getPostUrl(post);
+const readMins = estimateReadingTime(post.body);
+const isoDate = post.data.date.toISOString().slice(0, 10);
+---
+
+{
+  variant === 'card' ? (
+    <a
+      href={url}
+      data-tags={post.data.tags.join(',')}
+      class="surface-card group flex flex-col p-5"
+    >
+      <div class="flex flex-wrap items-center gap-2 text-xs text-meta mb-2.5">
+        <time datetime={isoDate} class="tabular-nums">
+          {formatDate(post.data.date)}
+        </time>
+        {showCategory && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span class="capitalize font-medium text-accent">{post.data.category}</span>
+          </>
+        )}
+        <span aria-hidden="true">&middot;</span>
+        <span>{readMins} min read</span>
+        <span class="ml-auto rounded border border-edge bg-page px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-meta">
+          {post.data.lang}
+        </span>
+      </div>
+
+      <h3 class="text-lg font-semibold text-ink leading-snug group-hover:text-accent transition-colors">
+        {post.data.title}
+      </h3>
+
+      <p class="mt-2 text-sm text-meta line-clamp-2 flex-1">
+        {post.data.description}
+      </p>
+
+      {post.data.tags.length > 0 && (
+        <div class="mt-4 flex flex-wrap gap-1.5">
+          {post.data.tags.slice(0, 3).map((tag) => (
+            <span class="rounded-md bg-subtle px-2 py-0.5 text-xs text-meta">#{tag}</span>
+          ))}
+        </div>
+      )}
+    </a>
+  ) : (
+    <li data-tags={post.data.tags.join(',')}>
+      <a
+        href={url}
+        class="group flex flex-col sm:flex-row sm:items-baseline gap-1.5 sm:gap-5 py-4 px-2 -mx-2 rounded-lg hover:bg-subtle/60 transition-colors"
+      >
+        <div class="flex items-center gap-2 shrink-0 sm:w-36 text-xs text-meta tabular-nums">
+          <time datetime={isoDate}>{formatDate(post.data.date)}</time>
+          <span class="rounded border border-edge bg-page px-1 py-0.5 text-[10px] font-semibold uppercase text-meta">
+            {post.data.lang}
+          </span>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-base font-medium text-ink group-hover:text-accent transition-colors">
+              {post.data.title}
+            </span>
+            <span class="hidden md:inline-block shrink-0 text-xs text-meta">{readMins} min</span>
+          </div>
+          <p class="mt-1 text-sm text-meta line-clamp-1">{post.data.description}</p>
+        </div>
+      </a>
+    </li>
+  )
+}

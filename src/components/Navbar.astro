@@ -1,0 +1,166 @@
+---
+import { SITE } from '../config/site';
+
+interface Props {
+  activeCategory?: 'home' | 'optics' | 'coding' | 'talks' | 'random';
+}
+
+const { activeCategory = 'home' } = Astro.props;
+
+const navItems = [
+  { key: 'home', label: 'Home', href: '/' },
+  { key: 'optics', label: 'Optics', href: '/optics/' },
+  { key: 'coding', label: 'Coding', href: '/coding/' },
+  { key: 'talks', label: 'Talks', href: '/talks/' },
+  { key: 'random', label: 'Random Walk', href: '/random/' },
+] as const;
+---
+
+<nav
+  class="sticky top-0 z-40 border-b border-edge bg-surface/90 backdrop-blur-md transition-colors"
+  aria-label="Primary navigation"
+>
+  <div class="mx-auto max-w-6xl px-4">
+    <div class="flex h-16 items-center justify-between gap-4">
+      <a
+        href="/"
+        class="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink hover:text-accent transition-colors"
+      >
+        <span class="inline-block h-2.5 w-2.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <span>{SITE.title}</span>
+      </a>
+
+      <!-- Desktop nav + actions -->
+      <div class="hidden md:flex items-center gap-1">
+        <ul class="flex items-center gap-0.5 mr-2">
+          {
+            navItems.map((item) => {
+              const isActive = activeCategory === item.key;
+              return (
+                <li>
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    class:list={[
+                      'inline-flex items-center min-h-[44px] px-3 py-2 text-sm rounded-md transition-colors',
+                      isActive
+                        ? 'text-accent font-semibold bg-accent/10'
+                        : 'text-ink font-medium hover:text-accent hover:bg-subtle',
+                    ]}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+
+        <!-- Search trigger -->
+        <button
+          type="button"
+          data-open-search
+          class="inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-lg border border-edge bg-page text-xs font-medium text-meta hover:border-accent hover:text-ink transition-colors cursor-pointer"
+          aria-label="Search site"
+        >
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <span>Search</span>
+          <kbd class="hidden lg:inline-block rounded border border-edge bg-surface px-1.5 py-0.5 text-[10px] font-mono text-meta">⌘K</kbd>
+        </button>
+
+        <!-- Theme toggle -->
+        <button
+          type="button"
+          data-theme-toggle
+          class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg text-meta hover:text-ink hover:bg-subtle transition-colors cursor-pointer"
+          aria-label="Toggle color theme"
+          title="Toggle light/dark mode"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="hidden dark:block h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="block dark:hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile action buttons -->
+      <div class="flex md:hidden items-center gap-1">
+        <button
+          type="button"
+          data-open-search
+          class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-ink hover:bg-subtle transition-colors"
+          aria-label="Search site"
+        >
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-theme-toggle
+          class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg text-ink hover:bg-subtle transition-colors"
+          aria-label="Toggle color theme"
+        >
+          <svg class="hidden dark:block h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="block dark:hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <button
+          id="nav-toggle"
+          type="button"
+          class="inline-flex items-center justify-center rounded-lg p-2 text-ink hover:bg-subtle transition-colors min-h-[44px] min-w-[44px]"
+          aria-controls="nav-menu"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <svg id="nav-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+          </svg>
+          <svg id="nav-icon-close" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile menu panel -->
+    <ul id="nav-menu" class="hidden md:hidden pb-4 flex-col gap-1 border-t border-edge pt-2" data-state="closed">
+      {
+        navItems.map((item) => {
+          const isActive = activeCategory === item.key;
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'flex items-center w-full min-h-[44px] px-3 py-2 text-sm rounded-md transition-colors',
+                  isActive
+                    ? 'text-accent font-semibold bg-accent/10'
+                    : 'text-ink font-medium hover:text-accent hover:bg-subtle',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</nav>

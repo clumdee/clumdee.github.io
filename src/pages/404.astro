@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPostUrl, getPublishedPosts } from '../utils/posts';
+
+const recent = (await getPublishedPosts()).slice(0, 4);
+---
+
+<BaseLayout
+  title="404: Page not found"
+  description="The page you are looking for does not exist or has been moved."
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <section class="mx-auto max-w-2xl px-4 py-20 text-center">
+    <p class="font-mono text-sm font-semibold text-accent">404</p>
+    <h1 class="mt-2 text-3xl md:text-4xl font-semibold tracking-tight text-ink">
+      Page not found
+    </h1>
+    <p class="mt-4 text-base text-meta leading-relaxed">
+      Sorry, the page you are looking for doesn't exist or has been moved elsewhere.
+    </p>
+
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="/" class="btn-modern-primary">Back to Home</a>
+      <button type="button" data-open-search class="btn-modern cursor-pointer">
+        Search the site
+      </button>
+    </div>
+
+    <div class="mt-14 border-t border-edge pt-8 text-left">
+      <p class="text-xs font-semibold uppercase tracking-wider text-meta mb-4">Recent posts</p>
+      <ul class="space-y-2.5">
+        {
+          recent.map((post) => (
+            <li>
+              <a
+                href={getPostUrl(post)}
+                class="text-sm font-medium text-ink hover:text-accent transition-colors"
+              >
+                {post.data.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

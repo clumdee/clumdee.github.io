@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryHeader from '../../components/CategoryHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import DrunkardWalk2D from '../../components/DrunkardWalk2D.astro';
+import { CATEGORIES, SITE } from '../../config/site';
+import { getPostsByCategory } from '../../utils/posts';
+
+const meta = CATEGORIES.random;
+const posts = await getPostsByCategory('random');
+
+const timeline = [
+  { period: '2020 — present', body: 'To be filled …', open: true },
+  { period: '2018 — 2020', body: 'To be filled …', open: false },
+  { period: '2016 — 2018', body: 'To be filled …', open: false },
+  { period: '2010 — 2016', body: 'To be filled …', open: false },
+  { period: '2006 — 2010', body: 'To be filled …', open: false },
+  { period: '1988 — 2006', body: 'To be filled …', open: false },
+];
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  activeCategory="random"
+  canonicalPath="/random/"
+>
+  <CategoryHeader
+    title={meta.title}
+    quote={meta.quote}
+    quoteAuthor={meta.quoteAuthor}
+    countLabel={`${posts.length} posts`}
+  />
+
+  <div class="mx-auto max-w-3xl px-4 py-10 space-y-12">
+    <!-- Timeline -->
+    <section>
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <h2 class="text-2xl font-semibold tracking-tight text-ink">Drunkard's walk</h2>
+        <a href={SITE.social.cv} class="btn-modern" target="_blank" rel="noopener noreferrer">
+          CV (PDF)
+        </a>
+      </div>
+
+      <div class="divide-y divide-edge rounded-xl border border-edge bg-surface overflow-hidden">
+        {
+          timeline.map((item) => (
+            <details open={item.open} class="timeline-item">
+              <summary>{item.period}</summary>
+              <div class="px-5 pb-4 text-sm text-meta">{item.body}</div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Interactive 2D Drunkard's walk (Canvas) -->
+    <section>
+      <h2 class="text-2xl font-semibold tracking-tight text-ink mb-2">
+        Drunkard's walk in 2D
+      </h2>
+      <p class="text-sm text-meta mb-4">
+        Inspired by{' '}
+        <a
+          href="https://bl.ocks.org/EmilienDupont/4da87ba851221f4ce150d798196da421"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-accent hover:underline"
+        >Emilien Dupont's 2D random walk</a>, rebuilt on HTML5 Canvas.
+      </p>
+      <DrunkardWalk2D />
+    </section>
+
+    <!-- Random posts list -->
+    <section>
+      <h2 class="text-2xl font-semibold tracking-tight text-ink mb-2">So random &hellip;</h2>
+      <p class="text-sm text-meta mb-6">{meta.intro}</p>
+      <ul class="divide-y divide-edge">
+        {posts.map((post) => <PostCard post={post} variant="row" />)}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

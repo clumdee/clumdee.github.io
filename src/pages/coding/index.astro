@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CategoryHeader from '../../components/CategoryHeader.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES } from '../../config/site';
+import { getPostsByCategory } from '../../utils/posts';
+
+const meta = CATEGORIES.coding;
+const posts = await getPostsByCategory('coding');
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout
+  title={meta.title}
+  description={meta.description}
+  activeCategory="coding"
+  canonicalPath="/coding/"
+>
+  <CategoryHeader
+    title={meta.title}
+    quote={meta.quote}
+    subtitle={meta.intro}
+    countLabel={`${posts.length} posts`}
+  />
+
+  <section class="mx-auto max-w-4xl px-4 py-10">
+    <!-- Tag filter chips -->
+    <div class="flex flex-wrap items-center gap-2 mb-8" data-tag-filter-bar>
+      <button
+        type="button"
+        data-tag-btn="all"
+        class="tag-chip active rounded-full border border-accent bg-accent text-white px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
+      >
+        All ({posts.length})
+      </button>
+      {
+        allTags.map((tag) => (
+          <button
+            type="button"
+            data-tag-btn={tag}
+            class="tag-chip rounded-full border border-edge bg-surface text-meta hover:border-accent hover:text-ink px-3 py-1 text-xs font-medium cursor-pointer transition-colors"
+          >
+            #{tag}
+          </button>
+        ))
+      }
+    </div>
+
+    <ul class="divide-y divide-edge" data-tag-list>
+      {posts.map((post) => <PostCard post={post} variant="row" />)}
+    </ul>
+  </section>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-tag-btn]');
+      const items = document.querySelectorAll<HTMLElement>('[data-tag-list] > li');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.tagBtn || 'all';
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('bg-accent', active);
+            b.classList.toggle('border-accent', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('bg-surface', !active);
+            b.classList.toggle('border-edge', !active);
+            b.classList.toggle('text-meta', !active);
+          });
+          items.forEach((li) => {
+            const tags = (li.dataset.tags || '').split(',');
+            li.classList.toggle('hidden', tag !== 'all' && !tags.includes(tag));
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

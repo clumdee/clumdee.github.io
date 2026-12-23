@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import SocialIcons from '../components/SocialIcons.astro';
+import { CATEGORIES, SITE } from '../config/site';
+import { getPostsByCategory, getPublishedPosts } from '../utils/posts';
+import { TALKS } from '../data/talks';
+
+const allPosts = await getPublishedPosts();
+const recentPosts = allPosts.slice(0, 6);
+const opticsCount = (await getPostsByCategory('optics')).length;
+const codingCount = (await getPostsByCategory('coding')).length;
+const talksCount = TALKS.length;
+---
+
+<BaseLayout title="Home" description={SITE.description} activeCategory="home" canonicalPath="/">
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-edge bg-surface/70">
+    <div
+      class="pointer-events-none absolute inset-x-0 -top-28 h-64 bg-radial from-accent/12 via-transparent to-transparent"
+      aria-hidden="true"
+    ></div>
+    <div class="relative mx-auto max-w-3xl px-4 py-16 md:py-24">
+      <p class="text-xs font-semibold uppercase tracking-widest text-accent mb-3">
+        Plasmonics &middot; Software &middot; Data / ML
+      </p>
+      <h1 class="text-3xl md:text-4xl font-semibold tracking-tight text-ink leading-tight">
+        I'm Tua &mdash; I did a PhD in plasmonics; now I write code and ship data/ML things.
+      </h1>
+      <p class="mt-4 text-base md:text-lg text-meta leading-relaxed">
+        I write technical notes, interactive demos, and occasional reflections here as I learn.
+      </p>
+
+      <SocialIcons class="mt-6 -ml-2.5" />
+    </div>
+  </section>
+
+  <!-- Category showcase cards -->
+  <section class="mx-auto max-w-6xl px-4 py-14">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- Optics -->
+      <article class="surface-card flex flex-col overflow-hidden">
+        <div class="relative aspect-[4/3] overflow-hidden bg-subtle">
+          <img
+            src={CATEGORIES.optics.cardImage}
+            alt={CATEGORIES.optics.cardAlt}
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+          />
+          <span class="absolute top-3 right-3 rounded-full bg-slate-900/85 text-white backdrop-blur-xs border border-white/15 px-2.5 py-0.5 text-xs font-medium shadow-xs">
+            {opticsCount} posts
+          </span>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent mb-1">Optics</p>
+          <h2 class="text-xl font-semibold text-ink mb-2.5">{CATEGORIES.optics.cardHeadline}</h2>
+          <p class="text-sm text-meta leading-relaxed flex-1">
+            Science of light leads to countless applications — from lenses to nanoscale plasmonics. Here are interactive demos and notes from my physics days.
+          </p>
+          <a href="/optics/" class="btn-modern-primary mt-5 w-full">Explore Optics</a>
+        </div>
+      </article>
+
+      <!-- Coding -->
+      <article class="surface-card flex flex-col overflow-hidden">
+        <div class="relative aspect-[4/3] overflow-hidden bg-subtle">
+          <img
+            src={CATEGORIES.coding.cardImage}
+            alt={CATEGORIES.coding.cardAlt}
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+          />
+          <span class="absolute top-3 right-3 rounded-full bg-slate-900/85 text-white backdrop-blur-xs border border-white/15 px-2.5 py-0.5 text-xs font-medium shadow-xs">
+            {codingCount} posts
+          </span>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent mb-1">Coding</p>
+          <h2 class="text-xl font-semibold text-ink mb-2.5">{CATEGORIES.coding.cardHeadline}</h2>
+          <p class="text-sm text-meta leading-relaxed flex-1">
+            Picked up as a hobby and turned into a profession — expanding from physics simulations to data science, cloud IoT, and ML projects.
+          </p>
+          <a href="/coding/" class="btn-modern-primary mt-5 w-full">Browse Coding</a>
+        </div>
+      </article>
+
+      <!-- Talks -->
+      <article class="surface-card flex flex-col overflow-hidden">
+        <div class="relative aspect-[4/3] overflow-hidden bg-subtle">
+          <img
+            src="/static/img/talkPlasmonics.png"
+            alt="Talks — plasmonics presentation"
+            loading="lazy"
+            decoding="async"
+            class="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+          />
+          <span class="absolute top-3 right-3 rounded-full bg-slate-900/85 text-white backdrop-blur-xs border border-white/15 px-2.5 py-0.5 text-xs font-medium shadow-xs">
+            {talksCount} talks
+          </span>
+        </div>
+        <div class="p-5 flex flex-col flex-1">
+          <p class="text-xs font-semibold uppercase tracking-wider text-accent mb-1">Talks</p>
+          <h2 class="text-xl font-semibold text-ink mb-2.5">Teaching is the best way to learn</h2>
+          <p class="text-sm text-meta leading-relaxed flex-1">
+            Invited conference talks, university guest seminars, and my PhD defense slides across nanophotonics and data science.
+          </p>
+          <a href="/talks/" class="btn-modern-primary mt-5 w-full">View Talks</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Recent posts -->
+  <section class="mx-auto max-w-6xl px-4 pb-8">
+    <div class="flex items-baseline justify-between gap-4 mb-6">
+      <h2 class="text-2xl font-semibold tracking-tight text-ink">Recent posts</h2>
+      <a href="/coding/" class="text-sm font-medium text-accent hover:underline">
+        All coding posts &rarr;
+      </a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {recentPosts.map((post) => <PostCard post={post} showCategory={true} variant="card" />)}
+    </div>
+  </section>
+</BaseLayout>

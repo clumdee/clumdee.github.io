@@ -1,0 +1,43 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { formatDate, getAllPosts } from '../../../utils/posts';
+
+const allPosts = await getAllPosts();
+const post = allPosts.find(
+  (p) => p.data.customPath === 'optics/supp/2017-04-22-nearfield-optical-chirality_note'
+);
+if (!post) {
+  throw new Error('Missing optics supplemental note post');
+}
+const { Content } = await render(post);
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  lang="en"
+  ogType="article"
+  canonicalPath="/optics/supp/2017-04-22-nearfield-optical-chirality_note"
+  activeCategory="optics"
+>
+  <header class="border-b border-edge bg-surface/70">
+    <div class="mx-auto max-w-4xl px-4 py-10">
+      <nav aria-label="Breadcrumb" class="mb-3 flex items-center gap-2 text-xs text-meta">
+        <a href="/optics/" class="hover:text-accent">Optics</a>
+        <span>/</span>
+        <a href="/optics/nearfield-optical-chirality" class="hover:text-accent">
+          Near-field optical chirality
+        </a>
+        <span>/</span>
+        <span>Supplemental code</span>
+      </nav>
+      <h1 class="text-2xl md:text-3xl font-semibold text-ink">{post.data.title}</h1>
+      <p class="mt-2 text-sm text-meta">{formatDate(post.data.date, 'long')}</p>
+    </div>
+  </header>
+
+  <article class="article-prose prose prose-neutral dark:prose-invert mx-auto max-w-4xl px-4 py-10">
+    <Content />
+  </article>
+</BaseLayout>

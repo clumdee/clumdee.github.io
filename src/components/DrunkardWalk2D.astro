@@ -1,0 +1,139 @@
+<!-- Modern HTML5 Canvas 2D Drunkard's Walk (replaces legacy D3 v3 SVG leak) -->
+<div class="rounded-xl border border-edge bg-surface overflow-hidden">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b border-edge px-4 py-2.5 text-xs">
+    <div class="flex items-center gap-2">
+      <button
+        id="walk-toggle"
+        type="button"
+        class="rounded-md border border-edge bg-page px-3 py-1.5 font-medium text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
+      >
+        Pause
+      </button>
+      <button
+        id="walk-reset"
+        type="button"
+        class="rounded-md border border-edge bg-page px-3 py-1.5 font-medium text-ink hover:border-accent hover:text-accent transition-colors cursor-pointer"
+      >
+        Reset
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3 text-meta tabular-nums">
+      <label class="inline-flex items-center gap-1.5">
+        <span>Speed</span>
+        <select
+          id="walk-speed"
+          class="rounded border border-edge bg-page px-1.5 py-1 text-xs text-ink"
+          aria-label="Simulation speed"
+        >
+          <option value="1">1×</option>
+          <option value="3" selected>3×</option>
+          <option value="8">8×</option>
+        </select>
+      </label>
+      <span>Steps: <strong id="walk-steps" class="text-ink font-mono">0</strong></span>
+    </div>
+  </div>
+
+  <div id="random2d" class="relative w-full h-[280px] sm:h-[320px] bg-page">
+    <canvas id="walk-canvas" class="block w-full h-full"></canvas>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const container = document.getElementById('random2d');
+    const canvas = document.getElementById('walk-canvas') as HTMLCanvasElement | null;
+    const toggleBtn = document.getElementById('walk-toggle');
+    const resetBtn = document.getElementById('walk-reset');
+    const speedSel = document.getElementById('walk-speed') as HTMLSelectElement | null;
+    const stepsEl = document.getElementById('walk-steps');
+
+    if (!container || !canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const STEP_SIZE = 10;
+    let width = 0;
+    let height = 0;
+    let pos = { x: 0, y: 0 };
+    let steps = 0;
+    let hue = 172; // Start near site teal accent
+    let running = true;
+    let rafId = 0;
+
+    function resizeAndReset() {
+      const rect = container!.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(200, Math.floor(rect.width));
+      height = Math.max(200, Math.floor(rect.height));
+      canvas!.width = width * dpr;
+      canvas!.height = height * dpr;
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      clearCanvas();
+    }
+
+    function clearCanvas() {
+      ctx!.clearRect(0, 0, width, height);
+      pos = { x: width / 2, y: height / 2 };
+      steps = 0;
+      hue = 172;
+      if (stepsEl) stepsEl.textContent = '0';
+
+      // Subtle origin marker
+      ctx!.beginPath();
+      ctx!.arc(pos.x, pos.y, 4, 0, Math.PI * 2);
+      ctx!.fillStyle = '#0d9488';
+      ctx!.fill();
+    }
+
+    function takeStep() {
+      const sign = Math.random() > 0.5 ? 1 : -1;
+      const next =
+        Math.random() > 0.5
+          ? { x: Math.max(4, Math.min(width - 4, pos.x + STEP_SIZE * sign)), y: pos.y }
+          : { x: pos.x, y: Math.max(4, Math.min(height - 4, pos.y + STEP_SIZE * sign)) };
+
+      ctx!.beginPath();
+      ctx!.moveTo(pos.x, pos.y);
+      ctx!.lineTo(next.x, next.y);
+      ctx!.strokeStyle = `hsl(${hue}, 78%, 48%)`;
+      ctx!.lineWidth = 3;
+      ctx!.lineCap = 'round';
+      ctx!.stroke();
+
+      pos = next;
+      steps += 1;
+      hue = (hue + 0.6) % 360;
+    }
+
+    function tick() {
+      if (running) {
+        const stepsPerFrame = Number(speedSel?.value || 3);
+        for (let i = 0; i < stepsPerFrame; i++) takeStep();
+        if (stepsEl) stepsEl.textContent = steps.toLocaleString();
+      }
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      running = !running;
+      toggleBtn.textContent = running ? 'Pause' : 'Resume';
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      clearCanvas();
+    });
+
+    let resizeTimer: number | undefined;
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resizeAndReset, 200);
+    });
+
+    resizeAndReset();
+    rafId = window.requestAnimationFrame(tick);
+
+    window.addEventListener('beforeunload', () => window.cancelAnimationFrame(rafId));
+  })();
+</script>
