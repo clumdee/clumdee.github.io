@@ -31,5 +31,13 @@ Personal blog and portfolio by **Chatdanai (Tua) Lumdee**, built with **Astro v5
 ## Branching Model
 
 - **`gh-pages`** — GitHub Pages branch keeping `clumdee.github.io` live (switches to redirect stubs after custom domain launch).
-- **`main`** — staging/working branch (`npm run preview`).
+- **`main`** — staging/working branch (`npm run preview` → `dev-tua-website.chatdanai-l.workers.dev`).
 - **`prod`** — production branch connected to Cloudflare Workers Git Integration.
+
+Standard cycle:
+1. Open a GitHub Issue (`improvement` or `bug`, sized `S`, `M`, or `L`).
+2. Create a branch off `main` (`feat/...`, `fix/...`, `content/...`, `chore/...`).
+3. Implement and test locally (`npm run check`, `npm run build`, `npm run check:ui`).
+4. Open a PR into `main`, review, and merge.
+5. Run `npm run preview` (after approval) and verify on `dev-tua-website.chatdanai-l.workers.dev`.
+6. When approved for production, open/merge a release PR `main` → `prod`.

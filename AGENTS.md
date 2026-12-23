@@ -39,7 +39,21 @@
 ## Branching & Release Workflow
 - **`gh-pages`:** Legacy GitHub Pages branch (`https://clumdee.github.io`) — do not touch until domain cutover.
 - **`main`:** Working/staging branch; maps to `npm run preview` (`dev-tua-website.chatdanai-l.workers.dev`).
-- **`prod`:** Production branch connected to **Cloudflare Workers Git Integration** (merging `main` → `prod` auto-deploys production).
+- **`prod`:** Production branch connected to **Cloudflare Workers Git Integration** (merging `main` → `prod` auto-deploys production; `npm run deploy` is CLI fallback).
+- **Feature work:**
+  1. Start from a GitHub Issue (sized `S`, `M`, or `L`).
+  2. Create a branch off `main`: `feat/<slug>`, `fix/<slug>`, `content/<slug>`, or `chore/<slug>`.
+  3. Implement and verify locally with `npm run check`, `npm run build`, and `npm run check:ui` (inspect desktop & mobile screenshots in `/tmp/tua-website-qa`, verify zero overflow/broken images/console errors; keep `/tmp/tua-website-qa` available during PR review/discussion).
+  4. Open a PR targeting `main` referencing the issue (`Closes #<num>`).
+  5. After review & merge to `main`, run `npm run check:ui:clean` to remove temporary QA screenshots, and wait for user approval before uploading preview (`npm run preview`).
+  6. After user checks preview and approves release, open/merge release PR `main` → `prod` (Cloudflare auto-deploys `prod`).
+
+### Tiered Role Pattern
+- **Small (`S`)** (typo, copy fix, CV link update, small styling tweak): Single-agent fast lane.
+- **Medium/Large (`M`/`L`)** (new post/series, new page/widget, layout redesign, SEO/performance overhaul):
+  1. **PM / UX & Copy:** Clarify scope, reader experience, EN/TH copy, and acceptance criteria in the Issue.
+  2. **Dev:** Implement cleanly on a feature branch and test locally (`npm run check`, `npm run build`, `npm run check:ui`).
+  3. **Reviewer / QA:** Fresh review pass checking mobile/desktop layout, light & dark mode, broken links/images, math/code rendering, accessibility, SEO tags, and asset size before PR approval.
 
 ## Strict Guardrails
 - **NEVER** run `npm run preview` or `npm run deploy` without explicit user approval.
