@@ -1,10 +1,13 @@
 # AGENTS.md — Tua's Random Walk (`tua-website`)
 
 ## Project Overview
-- **Site:** Tua's Random Walk — personal technical blog & portfolio by Chatdanai (Tua) Lumdee.
+- **Site:** Tua's Random Walk (`https://chatdanailumdee.com`) — personal technical blog & portfolio by Chatdanai (Tua) Lumdee.
 - **Stack:** Astro v5 (static output to `./dist`), Tailwind CSS v4 (`@tailwindcss/typography`), build-time KaTeX (`remark-math` + `rehype-katex`), Shiki dual-theme highlighting, and Pagefind static search.
 - **Hosting:** Cloudflare Workers Static Assets (`wrangler.jsonc` → `./dist`), mirroring `ss-website`.
-- **Legacy Site:** `gh-pages` branch keeps `https://clumdee.github.io` live on GitHub Pages until custom domain cutover (at which point `gh-pages` switches to redirect stubs).
+- **URLs:**
+  - **Production:** `https://chatdanailumdee.com` (and `https://tua-website.chatdanai-l.workers.dev`, gated by Access)
+  - **Preview (`dev` alias):** `https://dev-tua-website.chatdanai-l.workers.dev` (gated by Access)
+- **Legacy Site:** `gh-pages` branch serves static redirect stubs on `https://clumdee.github.io` pointing to `https://chatdanailumdee.com` to preserve search traffic and bookmarks.
 
 ## Repository Layout
 - `src/config/site.ts` — site metadata, social links, centralized CV path (`SITE.social.cv`), analytics IDs

@@ -14,4 +14,4 @@ Closes #
 
 ## Deployment Plan (after approval)
 - [ ] Preview approved → `npm run preview` (`https://dev-tua-website.chatdanai-l.workers.dev`)
-- [ ] Production approved → merge `main` → `prod`
+- [ ] Production approved → merge `main` → `prod` (`https://chatdanailumdee.com`)
