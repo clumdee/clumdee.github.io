@@ -154,6 +154,7 @@ def check_page(
                 imageCount: imgs.length,
                 katexNodes: document.querySelectorAll('.katex').length,
                 codeCopyBtns: document.querySelectorAll('.code-copy-btn').length,
+                hasGameControls: Boolean(document.getElementById('startButton') && document.getElementById('frame')),
             };
         }"""
     )
@@ -165,6 +166,9 @@ def check_page(
         f"imgs={diag['imageCount']} (broken={len(diag['brokenImages'])}) | "
         f"katex={diag['katexNodes']} | errors={len(console_errors) + len(page_errors) + len(failed_requests)}"
     )
+
+    if route_name == "post-game" and not diag["hasGameControls"]:
+        issues.append(f"{route_name} [{viewport_name}/{mode_tag}]: missing #startButton or #frame game elements")
 
     if diag["overflowX"]:
         issues.append(f"{route_name} [{viewport_name}/{mode_tag}]: horizontal overflow ({diag['scrollWidth']} > {diag['innerWidth']})")

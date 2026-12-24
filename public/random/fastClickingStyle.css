@@ -1,60 +1,80 @@
 .clear {
-	clear: both;
+  clear: both;
 }
 .clearR {
-	clear: right;
+  clear: right;
 }
 #startButton {
-    background-color: #555555; /* Gray */
-    border: black;
-    color: white;
-    padding: 15px 32px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
+  background-color: var(--color-accent, #0d9488);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: #ffffff;
+  padding: 0.75rem 1.75rem;
+  text-align: center;
+  text-decoration: none;
+  display: inline-block;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+#startButton:hover {
+  background-color: var(--color-accent-dark, #0f766e);
 }
 #result {
-	float:none;
+  float: none;
+  margin-top: 1rem;
 }
 #statHead {
-	float:none;
-	font-weight: bold;
-	text-decoration: underline;
-	margin-bottom: 5px;
+  float: none;
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
 }
 #stat {
-	float: none;
-	padding-top:0px;
-	width: 100%;
-	border: 1px solid black;
-	background-color: white;
+  display: table;
+  float: none;
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-color, #d4d4d8);
+  background-color: var(--bg-surface, #ffffff);
+  color: var(--text-ink, #18181b);
 }
 #stat th {
-	text-align: center;
-	width: 25%;
-	background-color: #e2e2e2; /* Light gray */
-	border: 1px solid black;
+  text-align: center;
+  width: 25%;
+  padding: 0.5rem 0.4rem;
+  background-color: var(--bg-subtle, #f4f4f5);
+  color: var(--text-ink, #18181b);
+  border: 1px solid var(--border-color, #d4d4d8);
 }
 #stat td {
-	background-color: white;
-	border: 1px solid black;
-	text-align: center;
+  padding: 0.5rem 0.4rem;
+  background-color: var(--bg-surface, #ffffff);
+  color: var(--text-ink, #18181b);
+  border: 1px solid var(--border-color, #d4d4d8);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 #frame {
-	margin: auto; /* to get the <div> centrally aligned */
-	margin-top: 20px;
-	width: 90%;
+  margin: 1.25rem auto 0;
+  width: 100%;
   height: 50vh;
-  /* 1vh = 1% vertical height of the current window */
-	border: 2px solid black;
+  min-height: 280px;
+  border: 2px solid var(--border-color, #71717a);
+  border-radius: 0.75rem;
+  background-color: var(--bg-surface, #ffffff);
+  overflow: hidden;
+  position: relative;
 }
 #box {
-	width: 100px;
-	height: 100px;
-	background: red;
-	border: 2px solid black;
-	position: relative;
-	left: 50px;
-	top: 50px;
+  width: 100px;
+  height: 100px;
+  background: #ef4444;
+  border: 2px solid var(--text-ink, #18181b);
+  position: relative;
+  left: 50px;
+  top: 50px;
+  cursor: pointer;
 }

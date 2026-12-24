@@ -9,49 +9,42 @@ tags: ["javascript", "interactive", "game"]
 math: false
 ---
 
-<i>My early attempt learning JavaScript.</i><br>
-<i>Originally from my <a href="http://tuastories.blogspot.com/2015/09/blog-writing-step-to-becoming-good.html">blogspot</a></i>
+*My early attempt learning JavaScript.*  
+*Originally from my [blogspot](http://tuastories.blogspot.com/2015/09/blog-writing-step-to-becoming-good.html).*
 
-<br>
-------------------------------------
-<br>
+---
 
+<link rel="stylesheet" type="text/css" href="/random/fastClickingStyle.css" />
 
+<div id="fast-clicking-app">
+<p>Let's find out how fast your reaction is. Try clicking the boxes below!</p>
+<button id="startButton" type="button">Start!</button>
+<div class="clear"></div>
+<p id="result">Your reaction time will be shown here.</p>
+<p id="statHead">Your Statistics</p>
+<div class="clearR"></div>
+<table id="stat">
+<thead>
+<tr>
+<th>t &le; 0.4 sec</th>
+<th>0.4 &lt; t &le; 0.7 sec</th>
+<th>0.7 &lt; t &le; 1 sec</th>
+<th>t &gt; 1 sec</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td id="stat0">0</td>
+<td id="stat1">0</td>
+<td id="stat2">0</td>
+<td id="stat3">0</td>
+</tr>
+</tbody>
+</table>
+<div class="clear"></div>
+<div id="frame">
+<div id="box"></div>
+</div>
+</div>
 
-
-
-	<link rel="stylesheet" type="text/css" href="/random/fastClickingStyle.css" />
-
-
-
-
-
-	<p>Let's find out how fast your reaction is. Try clicking the boxes below!</p>
-	<button id="startButton">Start!</button>
-	<div class="clear"></div>
-	<p id="result">Your reaction time will be shown here.</p>
-	<p id="statHead">Your Statistics</p>
-	<div class="clearR"></div>
-	<table id="stat">
-		<tr>
-			<th>t <= 0.4 sec</th>
-			<th>0.4 < t <= 0.7 sec</th>
-			<th>0.7 < t <= 1 sec</th>
-			<th>t > 1 sec</th>
-		</tr>
-		<tr>
-			<td id="stat0">0</td>
-			<td id="stat1">0</td>
-			<td id="stat2">0</td>
-			<td id="stat3">0</td>
-		</tr>
-	</table>
-
-	<div class="clear"></div>
-
-	<div id="frame">
-		<div id="box"></div>
-	</div>
-
-	<script type="text/javascript" src="/random/fastClicking.js">
-	</script>
+<script type="text/javascript" src="/random/fastClicking.js"></script>
