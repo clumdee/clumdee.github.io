@@ -3,7 +3,7 @@ export const SITE = {
   description:
     'Notes on plasmonics, optics, software engineering, and data/ML — by Chatdanai (Tua) Lumdee.',
   author: 'Chatdanai Lumdee',
-  url: import.meta.env.PUBLIC_SITE_URL || 'https://clumdee.github.io',
+  url: import.meta.env.PUBLIC_SITE_URL || 'https://chatdanailumdee.com',
   isProd: import.meta.env.PUBLIC_SITE_ENV === 'production',
   defaultOgImage: '/static/img/SOM.png',
   social: {
