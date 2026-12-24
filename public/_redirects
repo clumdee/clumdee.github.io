@@ -39,3 +39,6 @@
 /blog/your-weather-station-with-azure-part1/ /coding/your-weather-station-with-azure-part1 301
 /blog/your-weather-station-with-azure-part2 /coding/your-weather-station-with-azure-part2 301
 /blog/your-weather-station-with-azure-part2/ /coding/your-weather-station-with-azure-part2 301
+
+# Legacy CV path -> latest CV
+/static/etc/ChatdanaiLumdee_202506.pdf /static/etc/ChatdanaiLumdee_202612.pdf 301

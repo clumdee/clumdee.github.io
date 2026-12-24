@@ -11,7 +11,7 @@ export const SITE = {
     github: 'https://github.com/clumdee',
     linkedin: 'https://www.linkedin.com/in/chatdanai-lumdee/',
     googlescholar: 'https://scholar.google.com/citations?user=TmGkgT4AAAAJ',
-    cv: '/static/etc/ChatdanaiLumdee_202506.pdf',
+    cv: '/static/etc/ChatdanaiLumdee_202612.pdf',
   },
   analytics: {
     ga4Id: 'G-NG12M3TDGG',
